@@ -44,4 +44,6 @@ jobs:
     - name: Tag Version
       run: npm --no-git-tag-version version prerelease --preid=${GITHUB_REF##*/}-${GITHUB_SHA:0:8}
     - name: Publish to GitHub NPM Registry
-      run: npm publish
+      # npm 11 (Node 24) requires an explicit tag for prerelease versions; npm 10
+      # used "latest" implicitly, so keep that.
+      run: npm publish --tag latest
