@@ -1,4 +1,4 @@
-import fileType from 'file-type';
+import { filetypeinfo } from 'magic-bytes.js';
 import FormData from 'form-data';
 import { URLSearchParams } from 'url';
 import fs, { ReadStream } from 'fs';
@@ -11,6 +11,37 @@ let readStream = async (readableStream: ReadStream): Promise<Buffer> => {
 
     s.on('error', reject);
     readableStream.pipe(s);
+  });
+};
+
+export interface DetectedFileType {
+  mime: string;
+  ext: string;
+}
+
+// Detects an image's type from its leading bytes. Only image types are
+// accepted: file uploads in the Management API are creative images, and some
+// non-image signatures are as short as one byte (e.g. "{" for JSON, 0x47 for
+// MPEG-TS), so arbitrary data would otherwise be mislabelled. Extensions match
+// those the previous detector (file-type) produced, so filenames are unchanged.
+export const detectFileType = (data: Buffer): DetectedFileType | undefined => {
+  let match = filetypeinfo(data).find((m) => m.mime?.startsWith('image/') && m.extension);
+  if (match == undefined) {
+    return undefined;
+  }
+  let ext = (match.extension as string).replace(/^\./, '');
+  return { mime: match.mime as string, ext: ext === 'jpeg' ? 'jpg' : ext };
+};
+
+// Files whose type can't be detected are left out of the form, as before.
+let appendFile = (form: FormData, key: string, data: Buffer) => {
+  let ft = detectFileType(data);
+  if (ft == undefined) {
+    return;
+  }
+  form.append(key, data, {
+    contentType: ft.mime,
+    filename: `temp.${ft.ext}`,
   });
 };
 
@@ -29,24 +60,9 @@ const bodySerializerFactory = (contentType: string) => {
         let form = new FormData();
         let promises = Object.keys(body).map(async (k) => {
           if (Buffer.isBuffer(body[k])) {
-            let ft = await fileType.fromBuffer(body[k]);
-            if (ft == undefined) {
-              return;
-            }
-            form.append(k, body[k], {
-              contentType: ft.mime,
-              filename: `temp.${ft.ext}`,
-            });
+            appendFile(form, k, body[k]);
           } else if (isStream(body[k])) {
-            let b = await readStream(body[k]);
-            let ft = await fileType.fromBuffer(b);
-            if (ft == undefined) {
-              return;
-            }
-            form.append(k, b, {
-              contentType: ft.mime,
-              filename: `temp.${ft.ext}`,
-            });
+            appendFile(form, k, await readStream(body[k]));
           } else {
             form.append(k, body[k]);
           }
