@@ -4,7 +4,7 @@
   "description": "JavaScript SDK for Adzerk's Management API",
   "main": "lib/index.js",
   "engines": {
-    "node": ">=18.x"
+    "node": ">=22.12"
   },
   "scripts": {
     "test": "jest --passWithNoTests",
@@ -30,7 +30,7 @@
     "@types/array.prototype.flatmap": "^1.2.2",
     "@types/concat-stream": "^2.0.0",
     "@types/jest": "^26.0.8",
-    "@types/node": "^22.5.4",
+    "@types/node": "^24.19.2",
     "@types/node-fetch": "^2.6.12",
     "babel-jest": "^29.7.0",
     "husky": "^8.0.3",
@@ -63,8 +63,8 @@
     "date-fns": "^2.30.0",
     "deepmerge": "^4.3.1",
     "exponential-backoff": "^3.1.1",
-    "file-type": "^16.5.4",
     "form-data": "^4.0.0",
+    "magic-bytes.js": "1.13.1",
     "map-obj": "^4.3.0",
     "node-fetch": "^2.7.0",
     "openapi-types": "^12.1.3",

@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [ 18, 20, 22 ]
+        node-version: [ 22, 24 ]
     steps:
     - uses: actions/checkout@v3
     - name: Use Node.js ${{ matrix.node-version }}
@@ -34,7 +34,7 @@ jobs:
     - name: Use Node.js
       uses: actions/setup-node@v3
       with:
-        node-version: 20
+        node-version: 24
     - name: Install npm-force-resolutions
       run: npm install -g npm-force-resolutions
     - name: Install dependencies
@@ -44,4 +44,6 @@ jobs:
     - name: Tag Version
       run: npm --no-git-tag-version version prerelease --preid=${GITHUB_REF##*/}-${GITHUB_SHA:0:8}
     - name: Publish to GitHub NPM Registry
-      run: npm publish
+      # npm 11 (Node 24) requires an explicit tag for prerelease versions; npm 10
+      # used "latest" implicitly, so keep that.
+      run: npm publish --tag latest
